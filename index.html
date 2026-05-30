@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台湾株式市場＆TSMC 解説ページ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.7;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 60%, #1a1040 100%);
+    text-align: center;
+    padding: 80px 20px 60px;
+    border-bottom: 3px solid #3b82f6;
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .hero h1 span { color: #60a5fa; }
+  .hero p {
+    margin-top: 16px;
+    font-size: 1rem;
+    color: #94a3b8;
+  }
+  .scroll-hint {
+    margin-top: 36px;
+    font-size: 0.85rem;
+    color: #64748b;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 64px 24px;
+  }
+  .section-label {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 24px;
+  }
+  h2 .emoji { margin-right: 8px; }
+
+  /* ===== QUIZ ===== */
+  .quiz-card {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 24px;
+    transition: border-color 0.3s;
+  }
+  .quiz-card:hover { border-color: #3b82f6; }
+  .quiz-q {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+  .quiz-q .qnum {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    margin-right: 10px;
+  }
+
+  .ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 10px 16px;
+    gap: 14px;
+  }
+  .rank-num {
+    font-size: 1.4rem;
+    font-weight: 900;
+    width: 36px;
+    text-align: center;
+    color: #64748b;
+  }
+  .rank-num.gold { color: #fbbf24; }
+  .rank-num.silver { color: #94a3b8; }
+  .rank-num.bronze { color: #d97706; }
+  .rank-flag { font-size: 1.6rem; }
+  .rank-name { font-size: 1rem; color: #cbd5e1; flex: 1; }
+  .rank-val { font-size: 0.9rem; color: #64748b; }
+
+  /* Reveal button */
+  .reveal-btn {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .reveal-btn:hover { background: #2563eb; transform: scale(1.03); }
+  .reveal-btn:active { transform: scale(0.97); }
+
+  .answer-box {
+    display: none;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #1a3a5c, #0f172a);
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 18px 20px;
+    animation: fadeIn 0.5s ease;
+  }
+  .answer-box.show { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .answer-box .answer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #60a5fa;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .answer-box p { color: #e2e8f0; font-size: 0.95rem; }
+  .answer-box strong { color: #fbbf24; }
+
+  /* Hidden rank items for quiz */
+  .rank-item.hidden-answer .rank-flag,
+  .rank-item.hidden-answer .rank-name,
+  .rank-item.hidden-answer .rank-val {
+    filter: blur(5px);
+    transition: filter 0.5s;
+  }
+  .rank-item.hidden-answer.revealed .rank-flag,
+  .rank-item.hidden-answer.revealed .rank-name,
+  .rank-item.hidden-answer.revealed .rank-val {
+    filter: blur(0);
+  }
+
+  /* ===== WHY TAIWAN ===== */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) { .why-grid { grid-template-columns: 1fr; } }
+  .why-card {
+    background: #1e293b;
+    border-radius: 14px;
+    padding: 20px 18px;
+    border-left: 4px solid #3b82f6;
+  }
+  .why-card h3 { font-size: 0.95rem; color: #60a5fa; margin-bottom: 8px; }
+  .why-card p { font-size: 0.88rem; color: #94a3b8; }
+  .why-card .big { font-size: 1.5rem; font-weight: 900; color: #f1f5f9; }
+
+  /* ===== VIDEO ===== */
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #334155;
+    margin-top: 8px;
+  }
+  .video-wrap iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+  .video-caption {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* ===== TSMC STRENGTHS ===== */
+  .strength-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .strength-card {
+    background: #1e293b;
+    border-radius: 14px;
+    padding: 22px 18px;
+    border-top: 3px solid;
+    transition: transform 0.2s;
+  }
+  .strength-card:hover { transform: translateY(-4px); }
+  .strength-card:nth-child(1) { border-color: #f59e0b; }
+  .strength-card:nth-child(2) { border-color: #10b981; }
+  .strength-card:nth-child(3) { border-color: #8b5cf6; }
+  .strength-card:nth-child(4) { border-color: #ef4444; }
+  .strength-card:nth-child(5) { border-color: #3b82f6; }
+  .strength-icon { font-size: 2rem; margin-bottom: 10px; }
+  .strength-card h3 { font-size: 0.95rem; font-weight: 800; color: #f1f5f9; margin-bottom: 8px; }
+  .strength-card p { font-size: 0.83rem; color: #94a3b8; }
+  .strength-card .highlight { color: #fbbf24; font-weight: 700; }
+
+  /* ===== CHART ===== */
+  .chart-container {
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 24px 20px;
+    border: 2px solid #334155;
+    margin-top: 8px;
+  }
+  .chart-note {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #334155, transparent);
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 32px 16px;
+    font-size: 0.78rem;
+    color: #475569;
+    border-top: 1px solid #1e293b;
+  }
+  footer a { color: #3b82f6; text-decoration: none; }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== QUIZ 1 ===== -->
+<section class="reveal">
+  <span class="section-label">QUIZ 1</span>
+  <h2><span class="emoji">🌍</span>世界の株式市場 時価総額ランキング</h2>
+
+  <div class="quiz-card">
+    <div class="quiz-q">
+      <span class="qnum">1</span>
+      世界の株式市場、時価総額ランキングを予想してみよう！<br>
+      <small style="color:#64748b; font-weight:400;">（2026年5月現在）1〜5位の国はどこ？</small>
+    </div>
+    <div class="ranking-list">
+      <div class="rank-item hidden-answer" id="rank1">
+        <div class="rank-num gold">1</div>
+        <div class="rank-flag">❓</div>
+        <div class="rank-name">？？？</div>
+        <div class="rank-val">約6,000兆円</div>
+      </div>
+      <div class="rank-item hidden-answer" id="rank2">
+        <div class="rank-num silver">2</div>
+        <div class="rank-flag">❓</div>
+        <div class="rank-name">？？？</div>
+        <div class="rank-val">約1,300兆円</div>
+      </div>
+      <div class="rank-item hidden-answer" id="rank3">
+        <div class="rank-num bronze">3</div>
+        <div class="rank-flag">❓</div>
+        <div class="rank-name">？？？</div>
+        <div class="rank-val">約1,100兆円</div>
+      </div>
+      <div class="rank-item hidden-answer" id="rank4">
+        <div class="rank-num" style="color:#94a3b8;">4</div>
+        <div class="rank-flag">❓</div>
+        <div class="rank-name">？？？</div>
+        <div class="rank-val">約900兆円</div>
+      </div>
+      <div class="rank-item hidden-answer" id="rank5">
+        <div class="rank-num" style="color:#94a3b8;">5</div>
+        <div class="rank-flag">❓</div>
+        <div class="rank-name">？？？</div>
+        <div class="rank-val">約787兆円</div>
+      </div>
+    </div>
+    <button class="reveal-btn" onclick="revealAllRanks()">答えを見る 👀</button>
+    <div class="answer-box" id="a1">
+      <div class="answer-label">✅ ANSWER</div>
+      <p>1位🇺🇸アメリカ、2位🇨🇳中国、3位🇯🇵日本、4位🇭🇰香港、5位<strong>🇹🇼 台湾</strong>！</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== NEWS: 台湾がインドを抜いた ===== -->
+<section class="reveal">
+  <span class="section-label">NEWS</span>
+  <h2><span class="emoji">📰</span>台湾がインドを抜いた</h2>
+
+  <!-- 新聞風カード -->
+  <div style="background:#1e293b; border-radius:16px; overflow:hidden; margin-bottom:28px; border:1px solid #334155;">
+    <div style="background:#1e3a5f; padding:14px 20px; border-bottom:2px solid #3b82f6; display:flex; align-items:center; gap:10px;">
+      <span style="font-size:1.2rem;">📡</span>
+      <span style="font-size:0.8rem; color:#60a5fa; font-weight:700; letter-spacing:0.05em;">Bloomberg 2026年5月26日</span>
+    </div>
+    <div style="padding:22px 20px;">
+      <div style="font-size:1.1rem; font-weight:800; color:#f1f5f9; line-height:1.5; margin-bottom:14px;">
+        台湾株式市場、世界5位に<br>
+        <span style="color:#60a5fa;">時価総額が787兆円に膨らみインド抜く</span>
+      </div>
+      <p style="font-size:0.9rem; color:#94a3b8; line-height:1.8;">
+        台湾の株式市場の時価総額が<strong style="color:#f1f5f9;">約787兆円（4.95兆ドル）</strong>に達し、インド（約784兆円）を上回った。
+        アメリカ・中国・日本・香港に次ぐ<strong style="color:#fbbf24;">世界第5位</strong>に躍進。
+        台湾のAI・半導体関連株の急騰が主な要因で、
+        特に半導体受託製造の世界最大手<strong style="color:#f1f5f9;">TSMC</strong>の株価が今年に入り<strong style="color:#fbbf24;">+49%</strong>上昇したことが大きく寄与した。
+      </p>
+    </div>
+    <!-- 比較バー -->
+    <div style="padding:0 20px 20px;">
+      <div style="font-size:0.78rem; color:#64748b; margin-bottom:10px;">時価総額の比較（2026年5月）</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div>
+          <div style="font-size:0.82rem; color:#60a5fa; margin-bottom:4px;">🇹🇼 台湾　約787兆円</div>
+          <div style="background:#0f172a; border-radius:4px; height:18px; overflow:hidden;">
+            <div style="width:100%; height:100%; background:linear-gradient(90deg,#3b82f6,#60a5fa); border-radius:4px;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:4px;">🇮🇳 インド　約784兆円</div>
+          <div style="background:#0f172a; border-radius:4px; height:18px; overflow:hidden;">
+            <div style="width:99.6%; height:100%; background:#334155; border-radius:4px;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:0.75rem; color:#475569; margin-top:6px;">※ 人口14億人のインドに、人口2,300万人の台湾が僅差で勝った</div>
+    </div>
+  </div>
+
+  <!-- 問いかけ -->
+  <div style="background:linear-gradient(135deg,#1a1040,#1e293b); border:2px solid #7c3aed; border-radius:16px; padding:28px 24px; text-align:center;">
+    <div style="font-size:2rem; margin-bottom:12px;">🤔</div>
+    <div style="font-size:1.2rem; font-weight:900; color:#f1f5f9; margin-bottom:10px;">なぜ、小さな台湾が？</div>
+    <p style="font-size:0.95rem; color:#94a3b8; max-width:480px; margin:0 auto;">
+      国家予算は日本の<strong style="color:#f1f5f9;">8分の1</strong>、面積は<strong style="color:#f1f5f9;">九州くらい</strong>、人口は<strong style="color:#f1f5f9;">東京都と同じ</strong>。<br>
+      そんな小さな島国が、なぜ株式市場で世界5位に？<br>
+      <span style="color:#a78bfa; font-weight:700;">↓ スクロールして確かめよう</span>
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== QUIZ 2 & 3 ===== -->
+<section class="reveal">
+  <span class="section-label">QUIZ 2・3</span>
+  <h2><span class="emoji">🧩</span>理由を探るクイズ</h2>
+
+  <!-- Q2 -->
+  <div class="quiz-card">
+    <div class="quiz-q">
+      <span class="qnum">2</span>
+      台湾の株式市場のうち、TSMC<em style="font-style:normal; color:#94a3b8; font-size:0.85rem;">（たった1社）</em>が占める割合は？
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a2', false)">約10%</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a2', false)">約25%</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a2', true)">約42%</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a2', false)">約70%</button>
+    </div>
+    <div class="answer-box" id="a2">
+      <div class="answer-label">✅ ANSWER</div>
+      <p>正解は <strong>約42%</strong>！<br>
+      台湾の株式指数（加権指数）の中で、TSMCだけで42%を占めます。</p>
+      <!-- TSMC比率バー -->
+      <div style="margin-top:14px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          <div style="font-size:0.85rem; color:#60a5fa; min-width:56px; font-weight:700;">TSMC</div>
+          <div style="flex:1; background:#0f172a; border-radius:999px; height:22px; overflow:hidden;">
+            <div id="tsmc-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#3b82f6,#60a5fa); border-radius:999px; transition:width 1.2s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:8px;">
+              <span style="color:#fff; font-size:0.75rem; font-weight:700; white-space:nowrap;">42%</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="font-size:0.85rem; color:#94a3b8; min-width:56px;">その他</div>
+          <div style="flex:1; background:#0f172a; border-radius:999px; height:22px; overflow:hidden;">
+            <div id="other-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#334155,#475569); border-radius:999px; transition:width 1.2s ease 0.2s; display:flex; align-items:center; justify-content:flex-end; padding-right:8px;">
+              <span style="color:#94a3b8; font-size:0.75rem; font-weight:700; white-space:nowrap;">58%</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-size:0.78rem; color:#64748b;">→「台湾株が上がる ≈ TSMCが上がる」と言える構造</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-card">
+    <div class="quiz-q">
+      <span class="qnum">3</span>
+      2026年1〜3月のたった3ヶ月でTSMCが稼いだ売上は？
+    </div>
+    <!-- ヒント -->
+    <div style="background:#0f172a; border:1px dashed #475569; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:0.83rem; color:#94a3b8;">
+      <div style="color:#fbbf24; font-weight:700; margin-bottom:6px;">💡 ヒント</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li>• ソニーの半導体部門の<strong style="color:#f1f5f9;">1年分の売上は約1.8兆円</strong></li>
+        <li>• 日本の国家予算は<strong style="color:#f1f5f9;">約117兆円</strong></li>
+        <li>• TSMCの売上は前の年の同じ時期より <strong style="color:#f1f5f9;">+35%</strong> 増えた</li>
+      </ul>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a3', false)">約1兆円</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a3', false)">約3兆円</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a3', true)">約5.7兆円</button>
+      <button class="reveal-btn" style="background:#475569;" onclick="selectChoice(this, 'a3', false)">約10兆円</button>
+    </div>
+    <div class="answer-box" id="a3">
+      <div class="answer-label">✅ ANSWER</div>
+      <p>正解は <strong>約5.7兆円</strong>！四半期（3ヶ月）として過去最高。<br>
+      ソニーの半導体部門が<strong>1年間</strong>で稼ぐ約1.8兆円の<strong>3倍以上</strong>を、たった3ヶ月で稼いでいます。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HERO (タイトル) -->
+<div class="hero">
+  <p class="section-label">2026年最新 中学生・高校生向け解説</p>
+  <h1>台湾の株式市場が<br><span>世界第5位</span>になった理由</h1>
+  <p>鍵を握るのは、1社の会社「TSMC」<br><span style="font-size:0.8rem; color:#475569;">（Taiwan Semiconductor Manufacturing Company）</span></p>
+</div>
+
+<!-- ===== WHY TAIWAN ===== -->
+<section class="reveal">
+  <span class="section-label">BACKGROUND</span>
+  <h2><span class="emoji">🔍</span>なぜ台湾がそこまで？</h2>
+  <p style="margin-bottom:20px; color:#94a3b8;">答えは明確です。台湾株の急騰の理由を4つに整理します。</p>
+
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>🤖 AI革命の波</h3>
+      <p>ChatGPTなどの生成AIには<strong style="color:#f1f5f9;">膨大な計算力</strong>が必要。その計算を担う「AIチップ」の需要が爆発的に増加。</p>
+    </div>
+    <div class="why-card">
+      <h3>🏭 TSMCしか作れない</h3>
+      <p>最先端のAIチップを作れる技術を持つのは、事実上TSMCだけ。世界中の企業が<strong style="color:#f1f5f9;">TSMCに注文を集中</strong>させています。</p>
+    </div>
+    <div class="why-card">
+      <h3>📈 株価49%上昇</h3>
+      <p>2026年に入ってTSMCの株価は<strong style="color:#fbbf24;">+49%</strong>上昇。台湾全体の時価総額を大きく押し上げました。</p>
+    </div>
+    <div class="why-card">
+      <h3>🌐 インドを逆転</h3>
+      <p>インドは人口14億人の成長国ですが、AI半導体ブームで台湾が一気に逆転。<strong style="color:#f1f5f9;">787兆円 vs 784兆円</strong>の僅差。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== TSMC VIDEO ===== -->
+<section class="reveal">
+  <span class="section-label">VIDEO①</span>
+  <h2><span class="emoji">🎬</span>TSMCって何してるの？（約3分）</h2>
+  <div class="video-wrap">
+    <iframe src="https://www.youtube.com/embed/R3bya66Dr4o" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div class="video-caption">📺 TSMCとは何か？解説動画</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== TSMC STRENGTHS ===== -->
+<section class="reveal">
+  <span class="section-label">TSMC</span>
+  <h2><span class="emoji">💪</span>TSMCがすごい5つの理由</h2>
+  <div class="strength-grid">
+    <div class="strength-card">
+      <div class="strength-icon">🔬</div>
+      <h3>①圧倒的な技術力</h3>
+      <p>半導体の回路の細さは<span class="highlight">ナノメートル（nm）</span>で測る。1nmは1mmの100万分の1。TSMCは現在<span class="highlight">3nm〜2nm</span>を量産中で、世界最先端。</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon">🌏</div>
+      <h3>②世界シェア約9割</h3>
+      <p>最先端の半導体（3nm・5nm）の世界生産の<span class="highlight">9割以上</span>をTSMCが担う。TSMCが止まると世界経済が止まるとも言われている。</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon">🤝</div>
+      <h3>③顧客が世界トップ企業</h3>
+      <p>Apple（iPhone）、NVIDIA（AIチップ）、任天堂（Switch）、Sony、AMD、Qualcommなど。<span class="highlight">「設計する会社」が作る仕事を全部任せる</span>存在。</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon">🚀</div>
+      <h3>④AI時代の追い風</h3>
+      <p>NVIDIAのAIサーバー向けGPUは<span class="highlight">TSMCでしか作れない</span>。生成AIブームで注文が殺到し、世界中の企業が順番待ち状態。</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon">🇯🇵</div>
+      <h3>⑤日本にも進出</h3>
+      <p>熊本に工場（JASM）を建設・稼働済み。2028年には日本初の<span class="highlight">3nm半導体量産</span>を予定。日本の半導体産業復活の足掛かりにも。</p>
+    </div>
+  </div>
+
+  <!-- 追加動画 -->
+  <div class="video-wrap" style="margin-top:28px;">
+    <iframe src="https://www.youtube.com/embed/a0uQ1ZxfxfQ" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div class="video-caption" style="margin-bottom:8px;">📺 TSMCの強さをさらに深掘り</div>
+
+  <!-- Analogy box -->
+  <div style="margin-top:24px; background:#1e293b; border-radius:14px; padding:22px 20px; border-left:4px solid #f59e0b;">
+    <h3 style="font-size:0.95rem; color:#fbbf24; margin-bottom:10px;">💡 わかりやすいたとえ：建築家と大工</h3>
+    <p style="font-size:0.9rem; color:#94a3b8;">
+      Appleや任天堂＝「こういう設計図のチップを作りたい」と言う<strong style="color:#f1f5f9;">建築家</strong><br>
+      TSMC＝その設計図通りに、最高品質で実際に作る<strong style="color:#f1f5f9;">大工</strong><br><br>
+      建築家は設計の天才でも、建てるのは超難しい。だからTSMCに頼む。この「専業大工」戦略で、TSMCは世界最強になりました。
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== CHART ===== -->
+<section class="reveal">
+  <span class="section-label">DATA</span>
+  <h2><span class="emoji">📊</span>売上・利益の伸び（グラフ）</h2>
+  <div class="chart-container">
+    <canvas id="revenueChart" height="280"></canvas>
+  </div>
+  <div class="chart-note">※ 単位：兆円。2024年以降の四半期データ（近似値）。2026年Q1のみ公式発表値。</div>
+
+  <!-- Key numbers -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-top:22px;">
+    <div style="background:#1e293b; border-radius:12px; padding:18px; text-align:center; border-top:3px solid #3b82f6;">
+      <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">2026年Q1 売上高</div>
+      <div style="font-size:1.8rem; font-weight:900; color:#60a5fa;">5.7兆円</div>
+      <div style="font-size:0.8rem; color:#10b981;">前年比 +35%</div>
+    </div>
+    <div style="background:#1e293b; border-radius:12px; padding:18px; text-align:center; border-top:3px solid #10b981;">
+      <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">2026年Q1 純利益</div>
+      <div style="font-size:1.8rem; font-weight:900; color:#34d399;">2.9兆円</div>
+      <div style="font-size:0.8rem; color:#10b981;">前年比 +58%</div>
+    </div>
+    <div style="background:#1e293b; border-radius:12px; padding:18px; text-align:center; border-top:3px solid #f59e0b;">
+      <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">2026年 年間見通し</div>
+      <div style="font-size:1.8rem; font-weight:900; color:#fbbf24;">約23兆円</div>
+      <div style="font-size:0.8rem; color:#10b981;">前年比 +30%超</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== JAPAN FACTORY VIDEO ===== -->
+<section class="reveal">
+  <span class="section-label">VIDEO②</span>
+  <h2><span class="emoji">🏭</span>熊本工場の様子（約2分）</h2>
+  <div class="video-wrap">
+    <iframe src="https://www.youtube.com/embed/Hpo1XyS0KCM" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <div class="video-caption">📺 「TSMC熊本第2工場で3ナノ半導体 2028年に量産開始へ」— NHK</div>
+
+  <!-- Japan summary -->
+  <div style="margin-top:24px; background:#1e293b; border-radius:14px; padding:22px 20px;">
+    <h3 style="font-size:1rem; color:#f1f5f9; margin-bottom:14px;">🇯🇵 日本とTSMC、まとめ</h3>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div style="background:#3b82f6; color:#fff; border-radius:50%; width:28px; height:28px; min-width:28px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">1</div>
+        <p style="font-size:0.9rem; color:#94a3b8;"><strong style="color:#f1f5f9;">熊本第1工場（JASM）</strong>：2024年末稼働。約1,700人を雇用。</p>
+      </div>
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div style="background:#3b82f6; color:#fff; border-radius:50%; width:28px; height:28px; min-width:28px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">2</div>
+        <p style="font-size:0.9rem; color:#94a3b8;"><strong style="color:#f1f5f9;">熊本第2工場</strong>：日本初の<strong style="color:#fbbf24;">3nm半導体</strong>を2028年までに量産予定。投資額は約2.6兆円。</p>
+      </div>
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div style="background:#3b82f6; color:#fff; border-radius:50%; width:28px; height:28px; min-width:28px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">3</div>
+        <p style="font-size:0.9rem; color:#94a3b8;"><strong style="color:#f1f5f9;">JASM初任給</strong>：高専卒・大卒ともに月給29万円（同水準）。半導体人材への需要が急増中。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>情報出典：<a href="https://www.bloomberg.com/jp/news/articles/2026-05-26/TFMBZDKK3NYA00" target="_blank">Bloomberg（台湾株式市場）</a>、<a href="https://semiconedu.com/tsmc/" target="_blank">理工系進路・就職研究所</a><br>
+  制作：Claude / Anthropic ｜ 2026年5月</p>
+</footer>
+
+<script>
+// ===== TSMC BAR ANIMATION =====
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.getElementById('tsmc-bar').style.width = '42%';
+      document.getElementById('other-bar').style.width = '58%';
+      barObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const tsmcBar = document.getElementById('tsmc-bar');
+if (tsmcBar) barObserver.observe(tsmcBar.closest('div[style*="background:#1e293b"]') || tsmcBar);
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+// ===== QUIZ REVEAL =====
+const rankData = {
+  rank1: { flag: '🇺🇸', name: 'アメリカ' },
+  rank2: { flag: '🇨🇳', name: '中国' },
+  rank3: { flag: '🇯🇵', name: '日本' },
+  rank4: { flag: '🇭🇰', name: '香港' },
+  rank5: { flag: '🇹🇼', name: '台湾' }
+};
+
+function revealAllRanks() {
+  Object.entries(rankData).forEach(([id, data], i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.querySelector('.rank-flag').textContent = data.flag;
+      el.querySelector('.rank-name').textContent = data.name;
+      el.classList.add('revealed');
+    }, i * 200);
+  });
+  setTimeout(() => {
+    document.getElementById('a1').classList.add('show');
+  }, 1200);
+}
+
+function revealAnswer(answerId, rankId) {
+  document.getElementById(answerId).classList.add('show');
+  if (rankId) {
+    const el = document.getElementById(rankId);
+    el.querySelector('.rank-flag').textContent = rankData[rankId]?.flag || '🇹🇼';
+    el.querySelector('.rank-name').textContent = rankData[rankId]?.name || '台湾';
+    el.classList.add('revealed');
+  }
+}
+
+function selectChoice(btn, answerId, isCorrect) {
+  const allBtns = btn.parentElement.querySelectorAll('button');
+  allBtns.forEach(b => {
+    b.style.background = '#334155';
+    b.style.cursor = 'default';
+    b.onclick = null;
+  });
+  if (isCorrect) {
+    btn.style.background = '#059669';
+    btn.textContent = '✅ ' + btn.textContent;
+  } else {
+    btn.style.background = '#dc2626';
+    btn.textContent = '❌ ' + btn.textContent;
+  }
+  document.getElementById(answerId).classList.add('show');
+}
+
+// ===== CHART.JS =====
+const ctx = document.getElementById('revenueChart').getContext('2d');
+const labels = ['2024\nQ1','2024\nQ2','2024\nQ3','2024\nQ4','2025\nQ1','2025\nQ2','2025\nQ3','2025\nQ4','2026\nQ1'];
+const revenue = [2.9, 3.3, 3.8, 4.2, 4.2, 4.7, 5.2, 5.2, 5.7];
+const profit  = [1.4, 1.6, 1.9, 2.0, 1.8, 2.2, 2.5, 2.5, 2.9];
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: '売上高（兆円）',
+        data: revenue,
+        backgroundColor: 'rgba(59,130,246,0.7)',
+        borderColor: '#3b82f6',
+        borderWidth: 2,
+        borderRadius: 6,
+        order: 2
+      },
+      {
+        label: '純利益（兆円）',
+        data: profit,
+        type: 'line',
+        borderColor: '#34d399',
+        backgroundColor: 'rgba(52,211,153,0.15)',
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: '#34d399',
+        tension: 0.4,
+        fill: true,
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        labels: { color: '#94a3b8', font: { size: 13 } }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}兆円`
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#64748b', font: { size: 11 } },
+        grid: { color: '#1e293b' }
+      },
+      y: {
+        ticks: {
+          color: '#64748b',
+          callback: v => v + '兆円'
+        },
+        grid: { color: '#334155' },
+        min: 0, max: 7
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
